@@ -9,7 +9,7 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y unzip python3-pip wget git
+          sudo apt-get install -y unzip python3-pip wget git zip
           pip3 install gdown
 
       - name: Download File from Google Drive
@@ -29,15 +29,21 @@ jobs:
           dotnet build -c Release
           cd ..
 
-      - name: Run Dumper (Ignore Crash)
+      - name: Run Dumper (Force File Creation)
         run: |
-          # إجبار السكربت على إكمال العملية حتى لو انهارت الأداة في النهاية
-          # (لأن ملف dump.cs يكون قد تم إنشاؤه بالفعل)
-          echo "" | dotnet Il2CppDumper/Il2CppDumper/bin/Release/net6.0/Il2CppDumper.dll UnityFramework global-metadata.dat output || true
+          mkdir -p output
+          # تشغيل الأداة وتجاهل الانهيار
+          dotnet Il2CppDumper/Il2CppDumper/bin/Release/net6.0/Il2CppDumper.dll UnityFramework global-metadata.dat output || true
+          
+          # طباعة محتويات المجلد لنعرف ماذا حدث
+          echo "--- محتويات مجلد output ---"
+          ls -la output
+          
+          # ضغط المجلد بالقوة
+          zip -r results.zip output/
 
       - name: Upload Results
         uses: actions/upload-artifact@v4
-        if: always()  # ★ رفع الملفات حتى لو فشلت الخطوة السابقة
         with:
           name: dump-results
-          path: output/
+          path: results.zip
