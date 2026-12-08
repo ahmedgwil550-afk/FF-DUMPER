@@ -14,7 +14,7 @@ jobs:
 
       - name: Download File from Google Drive
         run: |
-          # تحميل الملف من الرابط الخاص بك
+          # هذا هو الرابط الخاص بك
           gdown "https://drive.google.com/uc?id=1ftJ4K6I0QtLpi-VLNq3k-xH1o87RIG-b" -O data.zip
           unzip -o data.zip
 
@@ -30,7 +30,6 @@ jobs:
 
       - name: Run Dumper
         run: |
-          # تشغيل الأداة على الملفات
           dotnet dumper/Il2CppDumper.dll UnityFramework global-metadata.dat output
 
       - name: Upload Results
