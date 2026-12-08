@@ -9,12 +9,11 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y unzip python3-pip wget
+          sudo apt-get install -y unzip python3-pip wget git
           pip3 install gdown
 
       - name: Download File from Google Drive
         run: |
-          # هذا هو الرابط الخاص بك
           gdown "https://drive.google.com/uc?id=1ftJ4K6I0QtLpi-VLNq3k-xH1o87RIG-b" -O data.zip
           unzip -o data.zip
 
@@ -23,14 +22,18 @@ jobs:
         with:
           dotnet-version: '6.0.x'
 
-      - name: Download Il2CppDumper
+      - name: Clone and Build Latest Il2CppDumper
         run: |
-          wget https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.40/Il2CppDumper-net6-v6.7.40.zip
-          unzip Il2CppDumper-net6-v6.7.40.zip -d dumper
+          # تحميل أحدث نسخة من الكود المصدري (تدعم إصدار 31)
+          git clone --recursive https://github.com/Perfare/Il2CppDumper.git
+          cd Il2CppDumper
+          dotnet build -c Release
+          cd ..
 
       - name: Run Dumper
         run: |
-          dotnet dumper/Il2CppDumper.dll UnityFramework global-metadata.dat output
+          # استخدام echo لتجاوز رسالة "اضغط أي زر للخروج"
+          echo "y" | timeout 60 dotnet Il2CppDumper/Il2CppDumper/bin/Release/net6.0/Il2CppDumper.dll UnityFramework global-metadata.dat output
 
       - name: Upload Results
         uses: actions/upload-artifact@v4
