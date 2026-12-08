@@ -1,0 +1,40 @@
+name: Extract IL2CPP Offsets
+
+on: [push, workflow_dispatch]
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip python3-pip wget
+          pip3 install gdown
+
+      - name: Download File from Google Drive
+        run: |
+          # تحميل الملف من الرابط الخاص بك
+          gdown "https://drive.google.com/uc?id=1ftJ4K6I0QtLpi-VLNq3k-xH1o87RIG-b" -O data.zip
+          unzip -o data.zip
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Download Il2CppDumper
+        run: |
+          wget https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.40/Il2CppDumper-net6-v6.7.40.zip
+          unzip Il2CppDumper-net6-v6.7.40.zip -d dumper
+
+      - name: Run Dumper
+        run: |
+          # تشغيل الأداة على الملفات
+          dotnet dumper/Il2CppDumper.dll UnityFramework global-metadata.dat output
+
+      - name: Upload Results
+        uses: actions/upload-artifact@v4
+        with:
+          name: dump-results
+          path: output/
