@@ -24,19 +24,20 @@ jobs:
 
       - name: Clone and Build Latest Il2CppDumper
         run: |
-          # تحميل أحدث نسخة من الكود المصدري (تدعم إصدار 31)
           git clone --recursive https://github.com/Perfare/Il2CppDumper.git
           cd Il2CppDumper
           dotnet build -c Release
           cd ..
 
-      - name: Run Dumper
+      - name: Run Dumper (Ignore Crash)
         run: |
-          # استخدام echo لتجاوز رسالة "اضغط أي زر للخروج"
-          echo "y" | timeout 60 dotnet Il2CppDumper/Il2CppDumper/bin/Release/net6.0/Il2CppDumper.dll UnityFramework global-metadata.dat output
+          # إجبار السكربت على إكمال العملية حتى لو انهارت الأداة في النهاية
+          # (لأن ملف dump.cs يكون قد تم إنشاؤه بالفعل)
+          echo "" | dotnet Il2CppDumper/Il2CppDumper/bin/Release/net6.0/Il2CppDumper.dll UnityFramework global-metadata.dat output || true
 
       - name: Upload Results
         uses: actions/upload-artifact@v4
+        if: always()  # ★ رفع الملفات حتى لو فشلت الخطوة السابقة
         with:
           name: dump-results
           path: output/
