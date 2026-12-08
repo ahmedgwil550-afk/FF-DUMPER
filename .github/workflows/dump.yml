@@ -1,4 +1,4 @@
-name: Extract IL2CPP Offsets
+name: Extract FF Offsets (Patched)
 
 on: [push, workflow_dispatch]
 
@@ -12,7 +12,7 @@ jobs:
           sudo apt-get install -y unzip python3-pip wget git zip
           pip3 install gdown
 
-      - name: Download File from Google Drive
+      - name: Download File
         run: |
           gdown "https://drive.google.com/uc?id=1ftJ4K6I0QtLpi-VLNq3k-xH1o87RIG-b" -O data.zip
           unzip -o data.zip
@@ -22,24 +22,16 @@ jobs:
         with:
           dotnet-version: '6.0.x'
 
-      - name: Clone and Build Latest Il2CppDumper
+      - name: Download Patched Dumper (FF Support)
         run: |
-          git clone --recursive https://github.com/Perfare/Il2CppDumper.git
-          cd Il2CppDumper
-          dotnet build -c Release
-          cd ..
+          # نسخة معدلة لدعم تشفير فري فاير
+          wget https://github.com/AndnixSH/Il2CppDumper/releases/download/6.7.40/Il2CppDumper-net6-v6.7.40.zip
+          unzip Il2CppDumper-net6-v6.7.40.zip -d dumper
 
-      - name: Run Dumper (Force File Creation)
+      - name: Run Dumper
         run: |
           mkdir -p output
-          # تشغيل الأداة وتجاهل الانهيار
-          dotnet Il2CppDumper/Il2CppDumper/bin/Release/net6.0/Il2CppDumper.dll UnityFramework global-metadata.dat output || true
-          
-          # طباعة محتويات المجلد لنعرف ماذا حدث
-          echo "--- محتويات مجلد output ---"
-          ls -la output
-          
-          # ضغط المجلد بالقوة
+          dotnet dumper/Il2CppDumper.dll UnityFramework global-metadata.dat output || true
           zip -r results.zip output/
 
       - name: Upload Results
